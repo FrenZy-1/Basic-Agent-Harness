@@ -1,0 +1,25 @@
+# Environment & secrets
+.env
+*.env.local
+
+# Workspace data (never commit real tasks)
+workspace/
+**/task_*/
+
+# Docker volumes / data
+open-webui-data/
+postgres-data/
+deps_cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp

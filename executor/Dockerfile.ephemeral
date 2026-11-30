@@ -1,0 +1,86 @@
+FROM python:3.12-alpine
+
+# ==========================================
+# SYSTEM TOOLS & BUILD ESSENTIALS
+# ==========================================
+RUN apk add --no-cache \
+    git \
+    git-lfs \
+    gcc \
+    g++ \
+    make \
+    cmake \
+    musl-dev \
+    linux-headers \
+    curl \
+    wget \
+    jq \
+    vim \
+    nano \
+    bash \
+    unzip \
+    zip \
+    tar \
+    gzip \
+    openssh-client \
+    ca-certificates
+
+# ==========================================
+# NODE.JS (JavaScript/TypeScript)
+# ==========================================
+RUN apk add --no-cache nodejs npm yarn
+
+# ==========================================
+# GO
+# ==========================================
+RUN apk add --no-cache go
+
+# ==========================================
+# RUST
+# ==========================================
+RUN apk add --no-cache rust cargo
+
+# ==========================================
+# JAVA (OpenJDK)
+# ==========================================
+RUN apk add --no-cache openjdk17-jdk
+
+# ==========================================
+# RUBY
+# ==========================================
+RUN apk add --no-cache ruby ruby-bundler
+
+# ==========================================
+# PHP
+# ==========================================
+RUN apk add --no-cache php php-phar php-openssl php-mbstring
+
+# ==========================================
+# PYTHON PACKAGES (pre-installed)
+# ==========================================
+RUN pip install --no-cache-dir \
+    requests \
+    flask \
+    numpy \
+    pandas \
+    pytest \
+    black \
+    pylint \
+    mypy
+
+# ==========================================
+# NODE PACKAGES (global)
+# ==========================================
+RUN npm install -g \
+    typescript \
+    ts-node \
+    nodemon \
+    eslint \
+    prettier \
+    jest
+
+# Set working directory
+WORKDIR /work
+
+# Default command (overridden by executor)
+CMD ["sh"]

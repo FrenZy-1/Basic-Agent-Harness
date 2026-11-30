@@ -1,0 +1,63 @@
+services:
+  open-webui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: open-webui
+    network_mode: host
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      # Add any other Open WebUI env vars you need
+    volumes:
+      - open-webui-data:/app/backend/data
+      - ${WORKSPACE_HOST_PATH}:/workspace
+    depends_on:
+      - postgres
+      - executor
+
+  executor:
+    build:
+      context: ./executor
+      dockerfile: Dockerfile
+    container_name: agent-executor
+    user: root
+    ports:
+      - "5000:5000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${WORKSPACE_HOST_PATH}:${WORKSPACE_HOST_PATH}:rw
+      - deps_cache:/home/user/.cache
+    environment:
+      - WORKSPACE_HOST_PATH=${WORKSPACE_HOST_PATH}
+      - GITCONFIG_HOST_PATH=${GITCONFIG_HOST_PATH:-}
+      - DEPS_CACHE_VOLUME=deps_cache
+      - DEFAULT_EPHEMERAL_IMAGE=ephemeral-full:latest
+    restart: unless-stopped
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: agent-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agentpass}
+      POSTGRES_DB: ${POSTGRES_DB:-agentdb}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+
+  # Optional - uncomment if you want SearXNG
+  # searxng:
+  #   image: searxng/searxng:latest
+  #   container_name: searxng
+  #   ports:
+  #     - "8081:8080"
+  #   volumes:
+  #     - ./searxng:/etc/searxng:rw
+
+volumes:
+  open-webui-data:
+  postgres-data:
+  deps_cache:
